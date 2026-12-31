@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#EAB308" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="لیمو چت" />
+    <title>لیمو چت</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
+      crossorigin="anonymous"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-view" class="center-screen">
+      <div class="loading-mark">
+        <img src="/favicon.svg" alt="لیمو چت" width="44" height="44" />
+        <div class="spinner" aria-label="در حال بارگذاری"></div>
+      </div>
+    </div>
+
+    <!-- Auth View (Login + Waitlist Request) -->
+    <main id="login-view" class="center-screen login-stage hidden">
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="login-head">
+          <img src="/favicon.svg" alt="" class="brand-emblem" width="52" height="52" />
+          <h1 id="login-title">لیمو چت</h1>
+          <p class="login-subtitle">دستیار هوشمند خصوصی</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="ورود یا درخواست عضویت">
+          <button
+            type="button"
+            id="tab-login"
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="login-form"
+          >
+            ورود
+          </button>
+          <button
+            type="button"
+            id="tab-waitlist"
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="waitlist-form"
+          >
+            درخواست عضویت
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="login-form" novalidate>
+          <div class="field">
+            <label for="username-input">نام کاربری</label>
+            <input
+              id="username-input"
+              name="username"
+              type="text"
+              autocomplete="username"
+              dir="ltr"
+              placeholder="username"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="password-input">رمز عبور</label>
+            <div class="password-wrap">
+              <input
+                id="password-input"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                dir="ltr"
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-password-btn"
+                class="field-icon-btn"
+                aria-label="نمایش یا مخفی کردن رمز عبور"
+                title="نمایش رمز"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert-error hidden" role="alert"></div>
+
+          <button type="submit" id="login-submit-btn" class="btn-lemon full-width">
+            <span>ورود به لیمو چت</span>
+          </button>
+        </form>
+
+        <!-- Waitlist Signup Form -->
+        <form id="waitlist-form" class="login-form hidden" novalidate>
+          <div class="field">
+            <label for="wl-display-input">نام نمایشی</label>
+            <input
+              id="wl-display-input"
+              name="displayName"
+              type="text"
+              maxlength="40"
+              placeholder="مثلاً: سارا"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="wl-username-input">نام کاربری دلخواه</label>
+            <input
+              id="wl-username-input"
+              name="username"
+              type="text"
+              autocomplete="username"
+              dir="ltr"
+              maxlength="24"
+              placeholder="مثلاً: sara"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="wl-password-input">رمز عبور (حداقل ۸ کاراکتر)</label>
+            <input
+              id="wl-password-input"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              dir="ltr"
+              minlength="8"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="wl-note-input">توضیح کوتاه یا معرف (اختیاری)</label>
+            <input
+              id="wl-note-input"
+              name="note"
+              type="text"
+              maxlength="200"
+              placeholder="کوتاه بنویسید چه کسی هستید"
+            />
+          </div>
+
+          <div id="waitlist-error" class="alert-error hidden" role="alert"></div>
+          <div id="waitlist-success" class="alert-success hidden" role="status"></div>
+
+          <button type="submit" id="waitlist-submit-btn" class="btn-lemon full-width">
+            <span>ثبت درخواست در صف انتظار</span>
+          </button>
+        </form>
+
+        <div class="login-footer-row">
+          <p class="login-footnote">لطفاً اطلاعات شخصی، رمزها و اسناد خصوصی را در چت وارد نکنید.</p>
+          <p class="made-by" dir="ltr">Made by moein moradi with ❤️</p>
+          <button type="button" id="login-install-btn" class="install-link-btn hidden">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>نصب اپلیکیشن</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Main Chat App View -->
+    <div id="app-view" class="app-shell hidden">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="فهرست گفت‌وگوها">
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            <img src="/favicon.svg" alt="" width="28" height="28" class="sidebar-logo" />
+            <span class="sidebar-brand-name">لیمو چت</span>
+          </div>
+          <button
+            type="button"
+            id="collapse-sidebar-btn"
+            class="icon-btn-subtle"
+            aria-label="بستن نوار کناری"
+            title="بستن نوار کناری"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <path d="M15 4v16"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-controls">
+          <button type="button" id="new-chat-btn" class="btn-new-chat">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            <span>گفت‌وگوی جدید</span>
+          </button>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input
+              id="conversation-search"
+              type="search"
+              placeholder="فیلتر گفت‌وگوها…"
+              aria-label="فیلتر گفت‌وگوها"
+            />
+          </div>
+        </div>
+
+        <div id="conversation-list" class="conversation-list" role="list"></div>
+
+        <div class="sidebar-footer">
+          <button type="button" id="prefs-panel-btn" class="sidebar-util-btn">
+            <span class="sidebar-util-label">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 4.6L19 9.5l-4.2 3.3 1.3 5.2L12 15.2 7.9 18l1.3-5.2L5 9.5l5.1-1.9L12 3Z"/>
+              </svg>
+              <span>حافظه و دستیارها</span>
+            </span>
+          </button>
+
+          <button type="button" id="admin-panel-btn" class="sidebar-util-btn hidden">
+            <span class="sidebar-util-label">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <span>مدیریت سیستم</span>
+            </span>
+            <span id="admin-pending-badge" class="pending-badge hidden">۰</span>
+          </button>
+
+          <button type="button" id="install-pwa-btn" class="sidebar-util-btn hidden">
+            <span class="sidebar-util-label">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>نصب اپلیکیشن</span>
+            </span>
+          </button>
+
+          <div class="quota-block">
+            <div class="quota-row">
+              <span class="quota-label">سهمیه امروز</span>
+              <span id="quota-badge" class="quota-value">۰ از ۱۵۰</span>
+            </div>
+            <div class="quota-track" aria-hidden="true">
+              <div id="quota-fill" class="quota-fill"></div>
+            </div>
+          </div>
+
+          <div class="user-bar">
+            <div class="user-identity">
+              <div id="user-avatar" class="user-avatar" aria-hidden="true">م</div>
+              <div id="user-display-name" class="user-name">کاربر</div>
+            </div>
+            <div class="user-tools">
+              <button
+                type="button"
+                id="theme-toggle-btn"
+                class="icon-btn-subtle"
+                aria-label="تغییر تم روشن و تاریک"
+                title="تغییر تم"
+              >
+                <svg id="theme-icon-sun" class="icon-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg id="theme-icon-moon" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="logout-btn"
+                class="icon-btn-subtle danger-hover"
+                aria-label="خروج از حساب"
+                title="خروج"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="made-by made-by-sidebar" dir="ltr">Made by moein moradi with ❤️</p>
+        </div>
+      </aside>
+
+      <!-- Workspace Split (Main Chat + Optional Artifacts Side-Pane) -->
+      <div class="workspace-split">
+        <div class="main-column">
+          <header class="topbar">
+            <div class="topbar-start">
+              <button
+                type="button"
+                id="open-sidebar-btn"
+                class="icon-btn-subtle"
+                aria-label="باز کردن فهرست گفت‌وگوها"
+                title="فهرست گفت‌وگوها"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="3"/>
+                  <path d="M15 4v16"/>
+                </svg>
+              </button>
+
+              <!-- Custom Rich Model Picker -->
+              <div id="model-picker" class="model-picker">
+                <button
+                  type="button"
+                  id="model-trigger"
+                  class="model-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span class="model-dot" aria-hidden="true"></span>
+                  <span id="model-trigger-label" class="model-trigger-label">Gemma 4 31B</span>
+                  <svg class="chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+
+                <div id="model-popover" class="model-popover hidden" role="listbox" aria-label="انتخاب مدل هوش مصنوعی">
+                  <div class="model-popover-head">
+                    <span class="model-popover-title">انتخاب مدل</span>
+                    <span id="model-count-badge" class="model-count-badge"></span>
+                  </div>
+                  <div id="model-list" class="model-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="topbar-end">
+              <div id="active-chat-title" class="topbar-title">گفت‌وگوی جدید</div>
+              <button
+                type="button"
+                id="export-chat-btn"
+                class="icon-btn-subtle hidden"
+                aria-label="دانلود گفت‌وگو"
+                title="خروجی Markdown"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="cmd-palette-btn"
+                class="icon-btn-subtle"
+                aria-label="جستجوی سریع"
+                title="جستجوی سریع (Ctrl+K)"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="m20 20-3.5-3.5"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="topbar-new-chat-btn"
+                class="icon-btn-subtle mobile-only"
+                aria-label="گفت‌وگوی جدید"
+                title="گفت‌وگوی جدید"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"/>
+                  <path d="M5 12h14"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <main id="chat-scroll" class="chat-scroll">
+            <!-- Welcome State -->
+            <section id="welcome-panel" class="welcome-panel">
+              <div class="welcome-hero">
+                <div class="welcome-emblem-ring">
+                  <img src="/favicon.svg" alt="" width="48" height="48" />
+                </div>
+                <h2 id="welcome-heading">سلام! چطور می‌تونم کمکت کنم؟</h2>
+                <p class="welcome-sub">هر سوالی داری بپرس، تصویر یا فایل پیوست کن، یا یک پیشنهاد را انتخاب کن.</p>
+              </div>
+
+              <div class="starter-grid">
+                <button
+                  type="button"
+                  class="starter-card"
+                  data-prompt="یک شام ساده، سالم و خوشمزه با مواد اولیه معمولی پیشنهاد بده و طرز تهیه‌اش را مرحله‌به‌مرحله بنویس."
+                >
+                  <span class="starter-title">پیشنهاد شام سریع</span>
+                  <span class="starter-desc">دستور غذای سالم با مواد ساده</span>
+                </button>
+                <button
+                  type="button"
+                  class="starter-card"
+                  data-prompt="این متن را برایم به فارسی روان، محترمانه و بدون غلط نگارشی بازنویسی کن:"
+                >
+                  <span class="starter-title">ویرایش و نگارش متن</span>
+                  <span class="starter-desc">بازنویسی پیام، نامه یا متن رسمی</span>
+                </button>
+                <button
+                  type="button"
+                  class="starter-card"
+                  data-prompt="یک موضوع علمی جالب را خیلی ساده و با مثال روزمره برایم توضیح بده."
+                >
+                  <span class="starter-title">توضیح ساده و روان</span>
+                  <span class="starter-desc">یادگیری سریع مفاهیم جدید</span>
+                </button>
+                <button
+                  type="button"
+                  class="starter-card"
+                  data-prompt="یک چک‌لیست و برنامه‌ی دو روزه‌ی آرامش‌بخش برای سفر آخر هفته پیشنهاد بده."
+                >
+                  <span class="starter-title">برنامه‌ریزی سفر و هفته</span>
+                  <span class="starter-desc">چک‌لیست سفر، خرید یا کارهای روزمره</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Messages Container -->
+            <div id="messages-container" class="messages-container hidden" aria-live="polite"></div>
+
+            <!-- Scroll-to-bottom floating pill -->
+            <button
+              type="button"
+              id="scroll-bottom-btn"
+              class="scroll-bottom-btn hidden"
+              aria-label="رفتن به آخرین پیام"
+            >
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+          </main>
+
+          <!-- Error Banner -->
+          <div id="chat-error-banner" class="chat-error-banner hidden" role="alert">
+            <span id="chat-error-text"></span>
+            <button type="button" id="dismiss-error-btn" class="icon-btn-subtle" aria-label="بستن پیام خطا">
+              ✕
+            </button>
+          </div>
+
+          <!-- Floating Composer -->
+          <footer class="composer-wrap">
+            <form id="chat-form" class="composer-pill">
+              <div id="attachment-strip" class="attachment-strip hidden"></div>
+              <input
+                id="file-input"
+                type="file"
+                class="hidden"
+                multiple
+                accept="image/*,.txt,.md,.json,.csv,.js,.ts,.py,.html,.css,.sql,.xml,.yaml,.yml,.log"
+              />
+
+              <textarea
+                id="message-input"
+                rows="1"
+                placeholder="از لیمو بپرس…"
+                maxlength="12000"
+                aria-label="متن پیام"
+              ></textarea>
+
+              <div class="composer-actions">
+                <div class="composer-tools">
+                  <button
+                    type="button"
+                    id="attach-btn"
+                    class="composer-tool-btn"
+                    title="پیوست تصویر یا فایل"
+                    aria-label="پیوست تصویر یا فایل"
+                  >
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="web-search-btn"
+                    class="composer-chip-btn"
+                    aria-pressed="false"
+                    title="جستجو در وب"
+                  >
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M2 12h20"/>
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span>جستجوی وب</span>
+                  </button>
+
+                  <!-- Assistant quick selector -->
+                  <div class="composer-popover-anchor">
+                    <button
+                      type="button"
+                      id="assistant-chip-btn"
+                      class="composer-chip-btn"
+                      title="انتخاب دستیار سفارشی"
+                    >
+                      <span id="assistant-chip-label">دستیار</span>
+                    </button>
+                    <div id="assistant-popover" class="mini-popover hidden"></div>
+                  </div>
+
+                  <!-- Generation Params popover -->
+                  <div class="composer-popover-anchor">
+                    <button
+                      type="button"
+                      id="params-btn"
+                      class="composer-tool-btn"
+                      title="تنظیمات پاسخ (دما و استدلال)"
+                      aria-label="تنظیمات پاسخ"
+                    >
+                      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="21" x2="4" y2="14"/>
+                        <line x1="4" y1="10" x2="4" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12" y2="3"/>
+                        <line x1="20" y1="21" x2="20" y2="16"/>
+                        <line x1="20" y1="12" x2="20" y2="3"/>
+                        <line x1="1" y1="14" x2="7" y2="14"/>
+                        <line x1="9" y1="8" x2="15" y2="8"/>
+                        <line x1="17" y1="16" x2="23" y2="16"/>
+                      </svg>
+                    </button>
+                    <div id="params-popover" class="mini-popover params-popover hidden">
+                      <div class="param-row">
+                        <div class="param-label-row">
+                          <label for="temp-range">خلاقیت (Temperature)</label>
+                          <span id="temp-value" class="param-val">0.7</span>
+                        </div>
+                        <input id="temp-range" type="range" min="0" max="1.2" step="0.1" value="0.7" />
+                      </div>
+                      <div class="param-row">
+                        <label for="reasoning-select">عمق استدلال</label>
+                        <select id="reasoning-select" class="mini-select">
+                          <option value="none">عادی (سریع)</option>
+                          <option value="low">کم</option>
+                          <option value="medium">متوسط</option>
+                          <option value="high">عمیق</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="voice-btn"
+                    class="composer-tool-btn hidden"
+                    title="تایپ صوتی فارسی"
+                    aria-label="تایپ صوتی فارسی"
+                  >
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" y1="19" x2="12" y2="22"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="composer-send-group">
+                  <span id="composer-model-hint" class="composer-model-hint">Gemma 4 31B</span>
+                  <button type="submit" id="send-btn" class="send-circle-btn" aria-label="ارسال پیام" title="ارسال">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 19V5"/>
+                      <path d="m5 12 7-7 7 7"/>
+                    </svg>
+                  </button>
+                  <button type="button" id="stop-btn" class="stop-circle-btn hidden" aria-label="توقف پاسخ" title="توقف">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+            <p class="composer-footnote">
+              اطلاعات شخصی، رمزها و اسناد خصوصی را وارد نکنید.
+              <span class="footnote-sep">•</span>
+              <span class="made-by-inline" dir="ltr">Made by moein moradi with ❤️</span>
+            </p>
+          </footer>
+        </div>
+
+        <!-- Sandboxed Artifacts Side-Pane -->
+        <aside id="artifact-pane" class="artifact-pane hidden" aria-label="پیش‌نمایش خروجی">
+          <div class="artifact-header">
+            <div class="artifact-title-group">
+              <span id="artifact-title" class="artifact-title">پیش‌نمایش</span>
+              <div class="artifact-tabs">
+                <button type="button" id="artifact-tab-preview" class="artifact-tab active">پیش‌نمایش</button>
+                <button type="button" id="artifact-tab-code" class="artifact-tab">کد</button>
+              </div>
+            </div>
+            <div class="artifact-actions">
+              <button type="button" id="artifact-copy-btn" class="btn-sm-outline">کپی</button>
+              <button type="button" id="artifact-download-btn" class="btn-sm-outline">دانلود</button>
+              <button type="button" id="artifact-close-btn" class="icon-btn-subtle" aria-label="بستن پیش‌نمایش">✕</button>
+            </div>
+          </div>
+          <div id="artifact-frame-wrap" class="artifact-frame-wrap">
+            <iframe id="artifact-iframe" class="artifact-iframe" title="پیش‌نمایش ایزوله" sandbox="allow-scripts"></iframe>
+          </div>
+          <div id="artifact-code-wrap" class="artifact-code-wrap hidden" dir="ltr">
+            <pre><code id="artifact-code-pre"></code></pre>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Command Palette / Global Search Modal (Ctrl+K) -->
+    <div id="cmd-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="جستجوی سریع">
+      <div class="modal-sheet cmd-sheet">
+        <div class="cmd-input-row">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input id="cmd-input" type="search" placeholder="جستجو در تمام گفت‌وگوها و پیام‌ها…" autocomplete="off" />
+          <button type="button" id="cmd-close-btn" class="icon-btn-subtle" aria-label="بستن">✕</button>
+        </div>
+        <div id="cmd-results" class="cmd-results"></div>
+      </div>
+    </div>
+
+    <!-- User Preferences, Memory & Assistants Modal -->
+    <div id="prefs-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prefs-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div>
+            <h2 id="prefs-modal-title">حافظه، شخصی‌سازی و دستیارها</h2>
+            <p class="modal-sub">رفتار لیمو را مطابق سلیقه‌ی خودت تنظیم کن.</p>
+          </div>
+          <button type="button" id="prefs-close-btn" class="icon-btn-subtle" aria-label="بستن">✕</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" id="prefs-tab-instructions" class="admin-tab active">دستورالعمل سفارشی</button>
+          <button type="button" id="prefs-tab-memories" class="admin-tab">حافظه‌ی من</button>
+          <button type="button" id="prefs-tab-assistants" class="admin-tab">دستیارها</button>
+        </div>
+
+        <div id="prefs-status" class="alert-success hidden"></div>
+        <div id="prefs-error" class="alert-error hidden"></div>
+
+        <!-- Tab 1: Custom Instructions -->
+        <form id="prefs-instructions-panel" class="prefs-panel">
+          <div class="field">
+            <label for="custom-instructions-input">چطور دوست داری لیمو پاسخ بدهد؟</label>
+            <textarea
+              id="custom-instructions-input"
+              rows="5"
+              maxlength="2000"
+              class="modal-textarea"
+              placeholder="مثلاً: همیشه کوتاه و کاربردی جواب بده، از مثال‌های ساده استفاده کن و در پایان جمع‌بندی بنویس."
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-lemon">ذخیره‌ی تنظیمات</button>
+        </form>
+
+        <!-- Tab 2: Memories -->
+        <div id="prefs-memories-panel" class="prefs-panel hidden">
+          <form id="memory-add-form" class="inline-add-form">
+            <input id="memory-input" type="text" maxlength="400" placeholder="مثلاً: برنامه‌نویس TypeScript هستم" required />
+            <button type="submit" class="btn-sm-approve">افزودن</button>
+          </form>
+          <div id="memories-list" class="admin-users-list"></div>
+        </div>
+
+        <!-- Tab 3: Custom Assistants -->
+        <div id="prefs-assistants-panel" class="prefs-panel hidden">
+          <form id="assistant-create-form" class="assistant-form">
+            <div class="assistant-form-row">
+              <input id="asst-icon-input" type="text" maxlength="6" value="🍋" class="icon-mini-input" aria-label="آیکون" />
+              <input id="asst-name-input" type="text" maxlength="50" placeholder="نام دستیار (مثلاً: ویراستار فارسی)" required />
+            </div>
+            <textarea
+              id="asst-prompt-input"
+              rows="3"
+              maxlength="3000"
+              class="modal-textarea"
+              placeholder="دستورالعمل این دستیار را بنویس…"
+              required
+            ></textarea>
+            <button type="submit" class="btn-sm-approve">ساخت دستیار جدید</button>
+          </form>
+          <div id="assistants-list" class="admin-users-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel Modal (Waitlist, Users/Quotas/Reset, Telemetry) -->
+    <div id="admin-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="modal-sheet modal-sheet-lg">
+        <div class="modal-header">
+          <div>
+            <h2 id="admin-modal-title">مدیریت سیستم</h2>
+            <p class="modal-sub">صف انتظار، سهمیه‌ها، بازنشانی رمز و گزارش مصرف.</p>
+          </div>
+          <div class="modal-header-actions">
+            <button type="button" id="admin-refresh-btn" class="icon-btn-subtle" aria-label="بروزرسانی" title="بروزرسانی">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </button>
+            <button type="button" id="admin-close-btn" class="icon-btn-subtle" aria-label="بستن">✕</button>
+          </div>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" id="admin-tab-pending" class="admin-tab active">
+            <span>صف انتظار</span>
+            <span id="admin-tab-pending-count" class="admin-tab-count">۰</span>
+          </button>
+          <button type="button" id="admin-tab-all" class="admin-tab">
+            <span>کاربران و سهمیه</span>
+          </button>
+          <button type="button" id="admin-tab-usage" class="admin-tab">
+            <span>گزارش مصرف</span>
+          </button>
+        </div>
+
+        <div id="admin-error" class="alert-error hidden" role="alert"></div>
+        <div id="admin-success" class="alert-success hidden" role="status"></div>
+        <div id="admin-users-list" class="admin-users-list"></div>
+        <div id="admin-usage-panel" class="admin-usage-panel hidden"></div>
+      </div>
+    </div>
+
+    <!-- iOS PWA Install Hint Modal -->
+    <div id="ios-install-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+      <div class="modal-sheet modal-sheet-sm">
+        <div class="modal-header">
+          <h2 id="ios-install-title">نصب لیمو چت روی گوشی</h2>
+          <button type="button" id="ios-install-close-btn" class="icon-btn-subtle" aria-label="بستن">✕</button>
+        </div>
+        <p class="ios-install-text">
+          برای نصب به‌صورت اپلیکیشن روی آیفون و آیپد، دکمه‌ی <strong>Share</strong> در نوار پایین
+          سافاری را بزنید و سپس گزینه‌ی <strong>Add to Home Screen</strong> را انتخاب کنید.
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>

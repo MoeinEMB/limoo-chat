@@ -1,0 +1,42 @@
+{
+  "name": "limoo-chat",
+  "version": "1.0.0",
+  "description": "Lightweight Persian-first RTL Web AI Chat Harness with PWA, Waitlist, Artifacts, Memory, Multimodal Attachments, and OpenAI-compatible multi-model streaming.",
+  "license": "MIT",
+  "author": "Moein Moradi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MoeinEMB/limoo-chat.git"
+  },
+  "keywords": [
+    "ai-chat",
+    "llm-harness",
+    "persian",
+    "rtl",
+    "pwa",
+    "openai-compatible",
+    "vercel",
+    "postgresql",
+    "typescript"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/copy-shared.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "start": "node dist/index.js",
+    "dev": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "hash-password": "node dist/scripts/hash-password.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.0",
+    "typescript": "^5.8.3"
+  }
+}
