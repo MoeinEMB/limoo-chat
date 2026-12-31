@@ -15,8 +15,8 @@ const state = {
   assistants: [],
   activeAssistantId: null,
   models: [],
-  defaultModel: 'gemma-4-31b-it',
-  selectedModel: 'gemma-4-31b-it',
+  defaultModel: 'gpt-4o-mini',
+  selectedModel: 'gpt-4o-mini',
   temperature: 0.7,
   reasoningEffort: 'none',
   webSearch: false,
@@ -2055,7 +2055,7 @@ async function enterApp(authData) {
   state.user = authData.user;
   state.pendingRequestsCount = Number(authData.pendingRequestsCount || 0);
   state.models = authData.models || [];
-  state.defaultModel = authData.defaultModel || 'gemma-4-31b-it';
+  state.defaultModel = authData.defaultModel || 'gpt-4o-mini';
   state.preferences = authData.preferences || state.preferences;
   state.assistants = authData.assistants || [];
   state.limits = authData.limits || state.limits;

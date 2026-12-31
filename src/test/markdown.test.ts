@@ -52,7 +52,7 @@ describe('Safe Markdown Renderer (XSS prevention & formatting)', () => {
   });
 
   it('blocks javascript:, vbscript:, data:, and obfuscated URL protocols', () => {
-    assert.equal(sanitizeUrl('https://adaptionlabs.ai/docs'), 'https://adaptionlabs.ai/docs');
+    assert.equal(sanitizeUrl('https://example.com/docs'), 'https://example.com/docs');
     assert.equal(sanitizeUrl('mailto:test@example.com'), 'mailto:test@example.com');
     assert.equal(sanitizeUrl('javascript:alert(1)'), null);
     assert.equal(sanitizeUrl('JAVASCRIPT:alert(1)'), null);

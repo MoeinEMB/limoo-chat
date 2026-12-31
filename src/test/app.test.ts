@@ -159,7 +159,7 @@ describe('Limoo Chat API & Security Integration Tests', () => {
     await ctx.store.close();
   });
 
-  it('responds 200 to Leapcell /kaithhealth health check and applies strict security headers', async () => {
+  it('responds 200 to /healthz and /kaithhealth health checks and applies strict security headers', async () => {
     const healthRes = await fetch(`${ctx.baseUrl}/kaithhealth`);
     assert.equal(healthRes.status, 200);
     const healthJson = (await healthRes.json()) as { status: string };
@@ -288,7 +288,7 @@ describe('Limoo Chat API & Security Integration Tests', () => {
     assert.equal(afterLogoutJson.authenticated, false);
   });
 
-  it('streams chat responses from mocked Adaption API and isolates user histories strictly', async () => {
+  it('streams chat responses from mocked OpenAI-compatible API and isolates user histories strictly', async () => {
     // Login as Alice
     const aliceLogin = await fetch(`${ctx.baseUrl}/api/auth/login`, {
       method: 'POST',
@@ -472,7 +472,7 @@ describe('Limoo Chat API & Security Integration Tests', () => {
         displayName: 'سارا',
         username: 'sara',
         password: 'SaraPassword123!',
-        note: 'دوست معین هستم',
+        note: 'دوست مدیر هستم',
       }),
     });
     assert.equal(reqRes.status, 201);
@@ -523,7 +523,7 @@ describe('Limoo Chat API & Security Integration Tests', () => {
     const sara = adminList.users.find((u) => u.username === 'sara');
     assert.ok(sara);
     assert.equal(sara.status, 'pending');
-    assert.equal(sara.requestNote, 'دوست معین هستم');
+    assert.equal(sara.requestNote, 'دوست مدیر هستم');
 
     const approveRes = await fetch(`${ctx.baseUrl}/api/admin/users/${sara.id}/approve`, {
       method: 'POST',
